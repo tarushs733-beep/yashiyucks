@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>yashuyucks — ultimate fun quiz</title>
+  <style>
+    :root{--bg:#0f1722;--card:#0b1220;--accent:#ff4d6d;--muted:#94a3b8;--glass:rgba(255,255,255,0.05)}
+    *{box-sizing:border-box}
+    body{font-family:'Times New Roman',serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e293b,#0f1722);color:#f8fafc;overflow-x:hidden}
+    .container{width:min(720px,92%);background:var(--glass);border-radius:24px;padding:32px;box-shadow:0 12px 40px rgba(255,77,109,0.4);backdrop-filter:blur(12px);animation:pop 0.6s ease-out}
+    @keyframes pop{0%{transform:scale(0.7) rotate(-6deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+    header{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+    .logo{width:64px;height:64px;border-radius:50%;background:conic-gradient(from 0deg,var(--accent),#facc15,#06b6d4,var(--accent));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;color:#fff;box-shadow:0 6px 22px rgba(255,77,109,0.4);animation:bounce 2s infinite ease-in-out}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    h1{font-size:26px;margin:0;color:#f9a8d4;text-shadow:0 2px 8px rgba(249,168,212,0.4)}
+    p.lead{margin:8px 0 24px;color:#cbd5e1;font-size:16px}
+    form{display:grid;gap:24px}
+    .question{background:rgba(255,255,255,0.08);padding:18px;border-radius:16px;border:1px solid rgba(255,255,255,0.12);transition:transform 0.25s}
+    .question:hover{transform:translateY(-3px) scale(1.02)}
+    .q-title{margin:0 0 14px;font-weight:800;font-size:18px;color:#facc15}
+    .options{display:flex;gap:16px}
+    label.option{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,0.05);cursor:pointer;transition:all 0.25s;font-weight:600}
+    label.option:hover{background:rgba(255,255,255,0.18);transform:scale(1.05)}
+    input[type=radio]{appearance:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,0.4);display:inline-grid;place-items:center}
+    input[type=radio]:checked{background:radial-gradient(circle,var(--accent) 55%,transparent 55%);border-color:transparent}
+    .controls{display:flex;gap:12px;align-items:center;margin-top:10px}
+    button{padding:12px 18px;border-radius:14px;border:0;background:var(--accent);color:white;font-weight:700;cursor:pointer;box-shadow:0 4px 18px rgba(255,77,109,0.4);transition:transform 0.15s,background 0.25s;font-size:15px}
+    button:hover{transform:translateY(-2px) scale(1.05);background:#ff335c}
+    button.secondary{background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1}
+    .result{margin-top:18px;padding:16px;border-radius:14px;background:rgba(0,0,0,0.4);color:#fff;font-size:16px;font-weight:600;text-align:center;animation:flash 0.8s ease-in-out}
+    @keyframes flash{0%{opacity:0;transform:scale(0.8)}100%{opacity:1;transform:scale(1)}}
+    footer{margin-top:24px;color:#94a3b8;font-size:14px;text-align:center;font-style:italic}
+    .emoji{font-size:22px;margin-right:6px}
+    @media (max-width:480px){.options{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="container" role="main">
+    <header>
+      <div class="logo">🎉</div>
+      <div>
+        <h1>Welcome to yashuyucks Quiz!</h1>
+        <p class="lead">Answer truthfully... or face judgement 👀🔥</p>
+      </div>
+    </header>
+
+    <form id="quiz">
+      <div class="question" id="q1">
+        <p class="q-title">👉 Question 1: Are you Yashi?</p>
+        <div class="options">
+          <label class="option"><input type="radio" name="areYouYashi" value="yes" required> ✅ Yes</label>
+          <label class="option"><input type="radio" name="areYouYashi" value="no"> ❌ No</label>
+        </div>
+      </div>
+
+      <div class="question" id="q2">
+        <p class="q-title">👉 Question 2: Are you a cheat?</p>
+        <div class="options">
+          <label class="option"><input type="radio" name="areYouCheat" value="yes" required> 😬 Yes</label>
+          <label class="option"><input type="radio" name="areYouCheat" value="no"> 😇 No</label>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="submit">🎯 Submit</button>
+        <button type="button" class="secondary" id="resetBtn">🔄 Reset</button>
+        <div style="flex:1"></div>
+        <button type="button" class="secondary" id="downloadBtn">⬇️ Download HTML</button>
+      </div>
+
+      <div id="result" class="result" role="status" aria-live="polite" hidden></div>
+    </form>
+
+    <footer>
+      ✨ Made with mischief & love — <strong>yashuyucks</strong>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById('quiz');
+    const result = document.getElementById('result');
+    const resetBtn = document.getElementById('resetBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    function showMessage(msg){
+      result.hidden = false;
+      result.textContent = msg;
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const isYashi = data.get('areYouYashi');
+      const isCheat = data.get('areYouCheat');
+
+      if (isYashi === 'yes' && isCheat === 'yes') {
+        showMessage("💖 It's fine baccha — Akshat Tarush has a big heart!");
+      } else if (isYashi === 'no' || isCheat === 'no') {
+        showMessage("🚨 Cheater and a liar! 🚨");
+      } else {
+        showMessage("🤔 Unexpected combo... interesting!");
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      form.reset();
+      result.hidden = true;
+      result.textContent = '';
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const blob = new Blob([document.documentElement.outerHTML], {type: 'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'yashuyucks.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
